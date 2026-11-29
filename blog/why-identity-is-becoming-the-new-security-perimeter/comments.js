@@ -214,23 +214,7 @@
   });
 
 
-  // Keep owner tools out of the public page. Add ?admin=1 to the article URL
-  // to reveal the control; the Worker still requires the private admin secret.
-  let adminToken = null;
-  if (new URLSearchParams(window.location.search).get("admin") === "1") {
-    const adminToggle = document.createElement("button");
-    adminToggle.type = "button";
-    adminToggle.className = "comment-action";
-    adminToggle.textContent = "Site owner: manage comments";
-    adminToggle.addEventListener("click", () => {
-      const entered = window.prompt("Enter your private comment deletion key.");
-      if (entered === null) return;
-      adminToken = entered.trim() || null;
-      status("#comment-status", adminToken ? "Owner controls enabled for this browser session." : "Owner controls remain off.");
-      loadComments();
-    });
-    $("#comment-list").before(adminToggle);
-  }
+  // Admin moderation is handled by the separate Cloudflare Access-protected Worker page.
 
   const turnstileTimer = window.setInterval(() => {
     if (window.turnstile) {
