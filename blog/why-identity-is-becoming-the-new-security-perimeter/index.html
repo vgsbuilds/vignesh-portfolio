@@ -24,11 +24,11 @@ footer{border-top:1px solid var(--line);padding:24px 0;color:var(--muted);font-s
 .comments-intro,.comments-muted{color:var(--muted);font-size:14px}
 .comment-form{display:grid;gap:12px;margin:22px 0 30px}
 .comment-fields{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.comment-form label,.reaction-email label{font-size:13px;font-weight:650;display:grid;gap:6px}
-.comment-form input,.comment-form textarea,.reaction-email input{width:100%;font:inherit;font-size:14px;padding:11px 12px;border:1px solid #d8dee8;border-radius:8px;background:#fff;color:var(--text)}
+.comment-form label,.comment-email-unused label{font-size:13px;font-weight:650;display:grid;gap:6px}
+.comment-form input,.comment-form textarea,.comment-email-unused input{width:100%;font:inherit;font-size:14px;padding:11px 12px;border:1px solid #d8dee8;border-radius:8px;background:#fff;color:var(--text)}
 .comment-form textarea{min-height:116px;resize:vertical}
-.comment-form button,.comment-edit button,.reaction-email button{border:0;border-radius:8px;background:var(--dark);color:#fff;font-weight:650;padding:11px 16px;cursor:pointer}
-.comment-form button:disabled,.reaction-email button:disabled{opacity:.55;cursor:wait}
+.comment-form button,.comment-edit button,.comment-email-unused button{border:0;border-radius:8px;background:var(--dark);color:#fff;font-weight:650;padding:11px 16px;cursor:pointer}
+.comment-form button:disabled,.comment-email-unused button:disabled{opacity:.55;cursor:wait}
 .comment-form .form-note{font-size:12px;color:var(--muted)}
 .comment-list{display:grid;gap:14px}
 .comment-item{border:1px solid var(--line);border-radius:10px;padding:16px 18px;background:#fff}
@@ -37,12 +37,12 @@ footer{border-top:1px solid var(--line);padding:24px 0;color:var(--muted);font-s
 .comment-body{white-space:pre-wrap;overflow-wrap:anywhere;color:#475467;margin:8px 0}
 .comment-edit{margin-top:10px}.comment-edit textarea{width:100%;min-height:90px;padding:10px;border:1px solid var(--line);border-radius:8px;font:inherit}
 .comment-status{font-size:13px;min-height:20px;color:#475467}.comment-status.error{color:#b42318}
-.reactions{display:flex;flex-wrap:wrap;gap:9px;margin:20px 0 10px}
+.comment-reactions-unused{display:flex;flex-wrap:wrap;gap:9px;margin:20px 0 10px}
 .comment-action{border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 13px;cursor:pointer;font:inherit}
 .comment-action:hover{border-color:var(--accent);background:#f8faff}
-.reaction-email{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:end;max-width:480px;margin:10px 0 28px}
+.comment-email-unused{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:end;max-width:480px;margin:10px 0 28px}
 .turnstile-slot{min-height:65px}
-@media(max-width:600px){.comment-fields{grid-template-columns:1fr}.comment-head{display:block}.reaction-email{grid-template-columns:1fr}}</style><!-- Cloudflare Web Analytics -->
+@media(max-width:600px){.comment-fields{grid-template-columns:1fr}.comment-head{display:block}.comment-email-unused{grid-template-columns:1fr}}</style><!-- Cloudflare Web Analytics -->
 <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token":"af7f304b33e34bc0976551ac769e5b95"}'></script>
 <!-- End Cloudflare Web Analytics -->
 </head>
