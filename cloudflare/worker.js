@@ -78,56 +78,27 @@ async function matchesSecret(a, b) {
 }
 
 
-function adminPage(article, email) {
+function adminPage(article) {
   const safeArticle = JSON.stringify(article);
-  const safeEmail = JSON.stringify(email);
-  return new Response(`<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Blog comment admin</title>
-<style>
-body{font:16px system-ui,sans-serif;max-width:850px;margin:40px auto;padding:0 18px;color:#172033;background:#fbfcfe}
-h1{font-size:26px}p{color:#667085}.comment{border:1px solid #e3e7ef;border-radius:10px;padding:16px;margin:12px 0;background:#fff}
-.meta{font-size:13px;color:#667085;margin-bottom:8px}.body{white-space:pre-wrap;overflow-wrap:anywhere}
-button{background:#a32626;color:white;border:0;border-radius:7px;padding:9px 13px;cursor:pointer}
-a{color:#2563eb}
-</style></head><body>
-<h1>Blog comment admin</h1>
-<p>Signed in as <strong>${safeEmail}</strong>. You can delete comments here. Readers cannot access this page.</p>
-<div id="status">Loading comments…</div><div id="comments"></div>
-<script>
-const article=${safeArticle};
-const status=document.getElementById("status");
-const list=document.getElementById("comments");
-async function load(){
-  status.textContent="Loading comments…"; list.replaceChildren();
-  try{
-    const r=await fetch("/comments?article="+encodeURIComponent(article),{cache:"no-store"});
-    const data=await r.json(); if(!r.ok) throw new Error(data.error||"Could not load comments");
-    status.textContent=data.comments.length ? data.comments.length+" comments" : "No comments yet.";
-    for(const item of data.comments){
-      const card=document.createElement("article");card.className="comment";
-      const meta=document.createElement("div");meta.className="meta";meta.textContent=item.display_name+" · "+item.created_at;
-      const body=document.createElement("div");body.className="body";body.textContent=item.body;
-      const btn=document.createElement("button");btn.textContent="Delete comment";
-      btn.addEventListener("click",async()=>{
-        if(!confirm("Permanently delete this comment?")) return;
-        btn.disabled=true;
-        try{
-          const d=await fetch("/admin/comments/"+encodeURIComponent(item.id)+"?article="+encodeURIComponent(article),{method:"DELETE"});
-          const result=await d.json();if(!d.ok) throw new Error(result.error||"Delete failed");
-          card.remove();status.textContent="Comment deleted.";
-        }catch(e){status.textContent=e.message;btn.disabled=false;}
-      });
-      card.append(meta,body,document.createElement("br"),btn);list.append(card);
-    }
-  }catch(e){status.textContent=e.message;}
-}
-load();
-</script></body></html>`,{status:200,headers:{"Content-Type":"text/html; charset=utf-8","Cache-Control":"no-store","X-Content-Type-Options":"nosniff"}});
+  return new Response(`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Comment admin</title>
+  <style>body{font:16px system-ui;max-width:800px;margin:40px auto;padding:0 18px;color:#172033}input{padding:10px;width:min(100%,420px)}button{padding:9px 13px;cursor:pointer}.card{border:1px solid #ddd;border-radius:9px;padding:14px;margin:12px 0}.muted{color:#667085}</style></head><body>
+  <h1>Comment admin</h1><p class="muted">Private moderation page. Your key is used only for admin requests and is not saved.</p>
+  <label>Admin key <input id="key" type="password" autocomplete="current-password"></label> <button id="load">Load comments</button>
+  <p id="status" aria-live="polite"></p><div id="comments"></div>
+  <script>
+  const article=${safeArticle}, key=document.getElementById("key"), status=document.getElementById("status"), list=document.getElementById("comments");
+  async function load(){status.textContent="Loading…";list.replaceChildren();try{
+    const r=await fetch("/comments?article="+encodeURIComponent(article),{cache:"no-store"}),d=await r.json();if(!r.ok)throw Error(d.error||"Could not load comments");
+    status.textContent=d.comments.length+" comments";
+    for(const item of d.comments){const card=document.createElement("div");card.className="card";const who=document.createElement("p");who.textContent=item.display_name+" · "+item.created_at;const body=document.createElement("p");body.textContent=item.body;const del=document.createElement("button");del.textContent="Delete";del.onclick=async()=>{if(!confirm("Delete this comment permanently?"))return;del.disabled=true;try{const x=await fetch("/admin/comments/"+encodeURIComponent(item.id)+"?article="+encodeURIComponent(article),{method:"DELETE",headers:{Authorization:"Bearer "+key.value}});const result=await x.json();if(!x.ok)throw Error(result.error||"Delete failed");card.remove();status.textContent="Comment deleted";}catch(e){status.textContent=e.message;del.disabled=false;}};card.append(who,body,del);list.append(card);}
+  }catch(e){status.textContent=e.message;}}
+  document.getElementById("load").onclick=load;
+  </script></body></html>`,{headers:{"Content-Type":"text/html; charset=utf-8","Cache-Control":"no-store","X-Content-Type-Options":"nosniff"}});
 }
 
+
 export default {
-  async fetch(request, env, ctx) {
+  async fetch(request, env) {
     const origin = request.headers.get("Origin") || "";
     if (origin && !ALLOWED_ORIGINS.has(origin)) return json({ error: "Origin not allowed." }, 403, origin);
     if (request.method === "OPTIONS") {
@@ -142,20 +113,13 @@ export default {
 
     try {
       if (request.method === "GET" && url.pathname === "/admin") {
-        if (!ctx?.access) return json({ error: "Cloudflare Access authentication required." }, 401, origin);
-        const identity = await ctx.access.getIdentity();
-        const email = String(identity?.email || "").trim().toLowerCase();
-        const adminEmail = String(env.ADMIN_EMAIL || "").trim().toLowerCase();
-        if (!adminEmail || email !== adminEmail) return json({ error: "This account is not authorized to manage comments." }, 403, origin);
-        return adminPage(article, email);
+        return adminPage(article);
       }
 
       if (request.method === "DELETE" && url.pathname.startsWith("/admin/comments/")) {
-        if (!ctx?.access) return json({ error: "Cloudflare Access authentication required." }, 401, origin);
-        const identity = await ctx.access.getIdentity();
-        const email = String(identity?.email || "").trim().toLowerCase();
-        const adminEmail = String(env.ADMIN_EMAIL || "").trim().toLowerCase();
-        if (!adminEmail || email !== adminEmail) return json({ error: "This account is not authorized to delete comments." }, 403, origin);
+        if (!env.ADMIN_DELETE_TOKEN) return json({ error: "Admin deletion is not configured." }, 503, origin);
+        const supplied = (request.headers.get("Authorization") || "").replace(/^Bearer\\s+/i, "");
+        if (!(await matchesSecret(supplied, env.ADMIN_DELETE_TOKEN))) return json({ error: "Not authorized. Check your admin key." }, 403, origin);
         const id = url.pathname.slice("/admin/comments/".length);
         if (!/^[0-9a-f-]{36}$/i.test(id)) return json({ error: "Invalid comment." }, 400, origin);
         const result = await env.DB.prepare("DELETE FROM comments WHERE id = ? AND article_id = ?").bind(id, article).run();
