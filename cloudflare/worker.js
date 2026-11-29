@@ -118,7 +118,7 @@ export default {
 
       if (request.method === "DELETE" && url.pathname.startsWith("/admin/comments/")) {
         if (!env.ADMIN_DELETE_TOKEN) return json({ error: "Admin deletion is not configured." }, 503, origin);
-        const supplied = (request.headers.get("Authorization") || "").replace(/^Bearer\\s+/i, "");
+        const supplied = (request.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "");
         if (!(await matchesSecret(supplied, env.ADMIN_DELETE_TOKEN))) return json({ error: "Not authorized. Check your admin key." }, 403, origin);
         const id = url.pathname.slice("/admin/comments/".length);
         if (!/^[0-9a-f-]{36}$/i.test(id)) return json({ error: "Invalid comment." }, 400, origin);
