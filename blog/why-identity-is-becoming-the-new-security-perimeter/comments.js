@@ -7,9 +7,7 @@
   const form = $("#comment-form");
   if (!form) return;
 
-  let selectedReaction = null;
   let commentWidget = null;
-  let reactionWidget = null;
   const editKey = (id) => "blog-comment-edit:" + ARTICLE + ":" + id;
 
   function status(id, message, error = false) {
@@ -36,13 +34,6 @@
   function renderTurnstile() {
     if (!window.turnstile || commentWidget !== null) return;
     commentWidget = window.turnstile.render("#comment-turnstile", {
-      sitekey: SITE_KEY,
-      theme: "light",
-      callback: () => {},
-      "expired-callback": () => {},
-      "error-callback": () => {}
-    });
-    reactionWidget = window.turnstile.render("#reaction-turnstile", {
       sitekey: SITE_KEY,
       theme: "light",
       callback: () => {},
@@ -163,22 +154,7 @@
     }
   }
 
-  async function loadReactions() {
-    try {
-      const data = await request("/reactions?article=" + ARTICLE);
-      const counts = new Map((data.reactions || []).map((item) => [item.reaction, item.count]));
-      const target = $("#reaction-counts");
-      target.replaceChildren();
-      ["👍", "❤️", "🔥", "💡"].forEach((emoji) => {
-        const pill = document.createElement("span");
-        pill.className = "reaction-button";
-        pill.textContent = emoji + " " + (counts.get(emoji) || 0);
-        target.append(pill);
-      });
-    } catch (error) {
-      status("#reaction-status", error.message, true);
-    }
-  }
+
 
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
@@ -216,46 +192,6 @@
     }
   });
 
-  $("#reaction-choices").addEventListener("click", (event) => {
-    const button = event.target.closest("[data-reaction]");
-    if (!button) return;
-    selectedReaction = button.dataset.reaction;
-    $("#reaction-choices").querySelectorAll("button").forEach((item) => {
-      item.setAttribute("aria-pressed", String(item === button));
-      item.style.borderColor = item === button ? "var(--accent)" : "";
-      item.style.background = item === button ? "#f1f5ff" : "";
-    });
-    status("#reaction-status", "Selected " + selectedReaction + ". Enter your email and complete the bot check.");
-  });
-
-  $("#reaction-submit").addEventListener("click", async () => {
-    const email = $("#reaction-email").value.trim();
-    const token = turnstileToken(reactionWidget);
-    if (!email || !selectedReaction) {
-      status("#reaction-status", "Enter your email and choose a reaction.", true);
-      return;
-    }
-    if (!token) {
-      status("#reaction-status", "Please complete the bot check below.", true);
-      return;
-    }
-    const button = $("#reaction-submit");
-    button.disabled = true;
-    try {
-      await request("/reactions?article=" + ARTICLE, {
-        method: "POST",
-        body: JSON.stringify({ email, reaction: selectedReaction, turnstileToken: token })
-      });
-      status("#reaction-status", "Thanks — your reaction has been saved.");
-      refreshWidget(reactionWidget);
-      await loadReactions();
-    } catch (error) {
-      status("#reaction-status", error.message, true);
-      refreshWidget(reactionWidget);
-    } finally {
-      button.disabled = false;
-    }
-  });
 
   const turnstileTimer = window.setInterval(() => {
     if (window.turnstile) {
@@ -264,5 +200,4 @@
     }
   }, 250);
   loadComments();
-  loadReactions();
 })();
