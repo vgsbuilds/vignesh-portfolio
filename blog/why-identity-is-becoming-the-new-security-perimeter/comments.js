@@ -83,11 +83,32 @@
       body.textContent = comment.body || "";
       card.append(head, body);
 
+      if (adminToken) {
+        const remove = document.createElement("button");
+        remove.type = "button";
+        remove.className = "comment-action";
+        remove.textContent = "Delete comment";
+        remove.addEventListener("click", async () => {
+          if (!window.confirm("Delete this comment permanently?")) return;
+          try {
+            await request("/comments/" + encodeURIComponent(comment.id) + "?article=" + ARTICLE, {
+              method: "DELETE",
+              headers: { Authorization: "Bearer " + adminToken }
+            });
+            await loadComments();
+          } catch (error) {
+            status("#comment-status", error.message, true);
+            if (/unauthori[sz]ed|forbidden/i.test(error.message)) adminToken = null;
+          }
+        });
+        card.append(remove);
+      }
+
       const token = localStorage.getItem(editKey(comment.id));
       if (token) {
         const edit = document.createElement("button");
         edit.type = "button";
-        edit.className = "reaction-button";
+        edit.className = "comment-action";
         edit.textContent = "Edit your comment";
         edit.addEventListener("click", () => showEditor(card, comment, token));
         card.append(edit);
@@ -110,7 +131,7 @@
     save.textContent = "Save changes";
     const cancel = document.createElement("button");
     cancel.type = "button";
-    cancel.className = "reaction-button";
+    cancel.className = "comment-action";
     cancel.textContent = "Cancel";
     cancel.addEventListener("click", () => wrapper.remove());
     const message = document.createElement("p");
@@ -192,6 +213,20 @@
     }
   });
 
+
+  let adminToken = null;
+  const adminToggle = document.createElement("button");
+  adminToggle.type = "button";
+  adminToggle.className = "comment-action";
+  adminToggle.textContent = "Admin: manage comments";
+  adminToggle.addEventListener("click", () => {
+    const entered = window.prompt("Enter the comment deletion key. This is only for the site owner.");
+    if (entered === null) return;
+    adminToken = entered.trim() || null;
+    status("#comment-status", adminToken ? "Admin controls enabled in this browser session." : "Admin controls remain off.");
+    loadComments();
+  });
+  $("#comment-list").before(adminToggle);
 
   const turnstileTimer = window.setInterval(() => {
     if (window.turnstile) {
