@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="A practical guide to finding patterns in recurring IT incidents, fixing the cause and preventing repeat tickets.">
+<title>Why IT Teams Keep Solving the Same Problems and How to Stop | Vignesh S</title>
+<style>
+:root{--bg:#fbfcfe;--text:#172033;--muted:#667085;--line:#e6e9ef;--accent:#2563eb;--soft:#eff6ff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.75 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+a{color:inherit;text-decoration:none}.wrap{max-width:860px;margin:auto;padding:0 26px}
+nav{height:68px;border-bottom:1px solid var(--line);background:#fff;display:flex;align-items:center}
+nav .wrap{width:100%;display:flex;justify-content:space-between;align-items:center}.logo{font-weight:800;letter-spacing:.04em}.navlinks{display:flex;gap:22px;color:var(--muted);font-size:14px}
+header{padding:58px 0 34px;background:#fff}.eyebrow{font-size:12px;color:var(--accent);font-weight:700;letter-spacing:.12em;text-transform:uppercase}
+h1{font-size:clamp(36px,6vw,54px);line-height:1.1;letter-spacing:-.04em;margin:12px 0}
+.dek{font-size:19px;color:#475467;max-width:740px}.meta{color:var(--muted);font-size:14px;margin-top:18px}
+.heroimg{width:100%;display:block;border-radius:14px;margin-top:28px;border:1px solid var(--line);background:#eaf3ff}
+main{padding:30px 0 80px}.content{max-width:740px}article h2{font-size:25px;letter-spacing:-.025em;margin:38px 0 8px;line-height:1.25}article h3{font-size:18px;margin:22px 0 5px}article p,article li{color:#475467}article ul{padding-left:22px}article li{margin:6px 0}
+.callout{background:var(--soft);border-left:3px solid var(--accent);padding:16px 20px;border-radius:0 8px 8px 0;margin:24px 0}.diagram{width:100%;display:block;border:1px solid var(--line);border-radius:12px;margin:24px 0;background:#f4f8ff}
+.back{color:var(--accent);font-size:14px;font-weight:650}footer{border-top:1px solid var(--line);padding:24px 0;color:var(--muted);font-size:13px}
+@media(max-width:600px){.navlinks{gap:12px;font-size:12px}header{padding-top:42px}}
+</style>
+</head>
+<body>
+<nav><div class="wrap"><a class="logo" href="/">VIGNESH S</a><div class="navlinks"><a href="/">Home</a><a href="/blog/">Blog</a></div></div></nav>
+<header><div class="wrap">
+<div class="eyebrow">IT Operations · Engineering Practice</div>
+<h1>Why IT Teams Keep Solving the Same Problems and How to Stop</h1>
+<p class="dek">A practical way to spot repeat incidents, find the actual cause and make sure the same issue does not keep coming back.</p>
+<div class="meta">By Vignesh S · Senior IT Engineer · 8 min read</div>
+<img class="heroimg" src="/assets/blog/recurring-it-robot.svg" alt="Robot reviewing IT operations alerts and connected systems">
+</div></header>
+<main class="wrap"><article class="content">
+<p>Most IT teams have a few issues that never seem to go away. A user loses access to an application. A device falls out of compliance. A service stops syncing. The ticket gets fixed and closed. A few days later, the same thing happens again.</p>
+<p>It is easy to treat each ticket as a separate problem, especially when the queue is busy. But repeated incidents usually point to something underneath the surface. The aim should not be to close the same ticket faster every time. It should be to remove the reason it keeps appearing.</p>
+<h2>1. Look for patterns across tickets</h2>
+<p>Start by grouping similar incidents instead of reviewing every ticket on its own. Look for common details such as the application, device type, location, error message, user group or the time the issue started.</p>
+<p>A simple weekly review can reveal useful patterns. For example, several users reporting access problems after a department change may point to a process or data sync issue rather than individual account problems.</p>
+<h2>2. Find out what changed</h2>
+<p>When an issue repeats, check what changed just before it started. This could be a policy update, application release, device configuration, identity change or a change to a network or cloud service.</p>
+<ul><li>Who is affected and who is not?</li><li>When did the issue first appear?</li><li>Does it affect one device, one team or several locations?</li><li>Can the issue be reproduced?</li><li>What do the relevant logs and service health pages show?</li></ul>
+<p>These checks help narrow the investigation. Avoid making several changes at once because it becomes harder to know which change actually helped.</p>
+<h2>3. Fix the cause, not just the symptom</h2>
+<p>Consider a user who repeatedly loses access to an application. Adding the user to the required group may restore access for now. But if the group membership is removed again during the next sync, the ticket will return.</p>
+<p>Follow the full path: the source record, the identity platform, group assignment and the application. Check where the expected information stops matching. Fix that step and test the result with an affected account.</p>
+<div class="callout"><strong>Example:</strong> If access disappears after a team transfer, check the source department data and the provisioning rule before manually changing group membership again.</div>
+<img class="diagram" src="/assets/blog/recurring-it-root-cause.svg" alt="Robot tracing an IT incident through endpoints, identity, network, cloud and applications">
+<h2>4. Write down what worked</h2>
+<p>A fix is only useful to the wider team when someone else can understand and repeat it. Keep the notes short and practical:</p>
+<ul><li>What users experienced</li><li>Which service or devices were affected</li><li>What checks helped identify the cause</li><li>What was changed and how it was verified</li><li>What to check if the issue returns</li></ul>
+<p>Update the runbook or knowledge article while the investigation is still fresh. A clear record saves the next engineer from starting again.</p>
+<h2>5. Automate only after the process is clear</h2>
+<p>Automation can help with repeatable checks and fixes. It can collect device details, validate a configuration, check a service or raise an alert when a known condition appears.</p>
+<p>Before automating, make sure the cause is understood. Add logging and validation. Keep permissions limited and include a safe way to stop or reverse the change. Automation should make a reliable process easier to run, not repeat a workaround at scale.</p>
+<h2>6. Give the issue an owner</h2>
+<p>Recurring incidents often sit between teams. The service desk sees the tickets while the platform or application team owns the underlying change. Agree who will investigate, who can approve a fix and who will confirm that it worked.</p>
+<p>Track a few useful measures: repeat tickets, time spent on manual work, users affected and whether the issue returns after the fix. The numbers do not need to be complicated. They need to show whether the change made things better.</p>
+<h2>A simple weekly routine</h2>
+<ul><li>Review the most repeated incidents from the week.</li><li>Group tickets that appear to share a cause.</li><li>Choose one issue that is worth investigating properly.</li><li>Assign an owner and agree on the next action.</li><li>Document the result and check whether the tickets reduce.</li></ul>
+<h2>Final thought</h2>
+<p>Good IT operations is not only about restoring a service quickly. It is also about learning from the issue and making the next occurrence less likely. Start with one recurring problem, follow the evidence and leave the fix in a better state for the next person.</p>
+<p><a class="back" href="/blog/">← Back to all articles</a></p>
+</article></main>
+<footer><div class="wrap">Vignesh S · IT Operations and Engineering</div></footer>
+</body></html>
